@@ -1,0 +1,390 @@
+<title>Skicast Style Studies</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Roboto+Flex:opsz,wght@8..144,400;8..144,500;8..144,600;8..144,700&family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700&display=swap">
+<style>
+/* Layout: a quiet gallery wall holding three phone frames of the same Skicast screen. */
+:root {
+  --page: #eef0f3;
+  --ink: #1b1d22;
+  --muted: #5d636e;
+  --rule: #d6dae1;
+  --tab: #ffffff;
+  --font-ui: "Inter", -apple-system, system-ui, sans-serif;
+  /* Wind bands: the only colours that mean something, shared by every style. */
+  --calm: #2f9e55; --windy: #d38a00; --strong: #e0453a;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --page: #121417; --ink: #eceef2; --muted: #a2a8b3; --rule: #2a2e35; --tab: #1d2025; color-scheme: dark; } }
+:root[data-theme="dark"] { --page: #121417; --ink: #eceef2; --muted: #a2a8b3; --rule: #2a2e35; --tab: #1d2025; color-scheme: dark; }
+
+* { box-sizing: border-box; }
+body { background: var(--page); color: var(--ink); font-family: var(--font-ui); font-size: 15px; line-height: 1.45;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 28px 48px; }
+.intro { max-width: 1240px; margin: 0 auto 22px; display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 16px; }
+.intro h1 { margin: 0; font-size: 1.6rem; letter-spacing: -.02em; line-height: 1.1; text-wrap: balance; }
+.intro p { margin: 6px 0 0; color: var(--muted); max-width: 62ch; }
+.picker { display: none; gap: 4px; padding: 4px; border-radius: 12px; background: var(--rule); }
+.picker button { border: 0; background: none; font: inherit; font-weight: 600; font-size: .85rem; color: var(--muted); padding: 10px 12px; border-radius: 9px; cursor: pointer; min-height: 44px; }
+.picker button[aria-pressed="true"] { background: var(--tab); color: var(--ink); box-shadow: 0 1px 3px #0002; }
+.wall { max-width: 1240px; margin: 0 auto; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; justify-items: center; }
+figure { margin: 0; display: flex; flex-direction: column; gap: 14px; align-items: center; min-width: 0; width: 100%; }
+figcaption { text-align: center; max-width: 360px; }
+figcaption strong { display: block; font-size: 1rem; }
+figcaption span { color: var(--muted); font-size: .86rem; }
+@media (max-width: 1180px) { .wall { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 800px) {
+  .picker { display: flex; }
+  .wall { grid-template-columns: minmax(0, 1fr); }
+  .wall figure:not([data-on]) { display: none; }
+}
+
+/* ---------- Phone frame ---------- */
+.phone { width: 375px; max-width: 100%; height: 780px; border-radius: 46px; padding: 10px; background: #0d0e10; box-shadow: 0 30px 60px -20px #0006, inset 0 0 0 2px #2a2c30; }
+.screen { position: relative; width: 100%; height: 100%; border-radius: 37px; overflow: hidden; isolation: isolate; }
+.island { position: absolute; top: 10px; left: 50%; translate: -50% 0; width: 96px; height: 28px; border-radius: 20px; background: #000; z-index: 50; }
+.statusbar { position: absolute; top: 0; inset-inline: 0; height: 48px; display: flex; justify-content: space-between; align-items: center; padding: 4px 28px 0 34px; font: 600 14px/1 -apple-system, system-ui, sans-serif; z-index: 40; }
+.statusbar i { display: inline-flex; gap: 5px; font-style: normal; }
+.statusbar b { width: 22px; height: 11px; border: 1.5px solid currentColor; border-radius: 3px; position: relative; opacity: .9; }
+.statusbar b::after { content: ""; position: absolute; inset: 1.5px 5px 1.5px 1.5px; background: currentColor; border-radius: 1px; }
+
+svg.ic { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.map-svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.beacon { cursor: pointer; }
+.hours { display: grid; grid-template-columns: repeat(6, minmax(0,1fr)); list-style: none; margin: 0; padding: 0; font-variant-numeric: tabular-nums; }
+.hour { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.band-calm { --wind: var(--calm); } .band-windy { --wind: var(--windy); } .band-strong { --wind: var(--strong); }
+
+/* =====================================================================
+   1. LIQUID GLASS — the map runs edge to edge; every control floats on it
+   as a lensing, specular layer. Capsules, concentric radii, system type.
+   ===================================================================== */
+.lg { --g-fill: rgba(255,255,255,.42); --g-edge: rgba(255,255,255,.75); --g-ink: #111316; --g-sub: #4a4f57;
+  font-family: -apple-system, "SF Pro Text", "Inter", system-ui, sans-serif; color: var(--g-ink); background: #dfe7ee; }
+.lg .statusbar { color: #111; }
+.lg .glass { background: var(--g-fill); backdrop-filter: blur(18px) saturate(190%) brightness(1.06); -webkit-backdrop-filter: blur(18px) saturate(190%) brightness(1.06);
+  border: 1px solid rgba(255,255,255,.35);
+  box-shadow: inset 0 1px 0 var(--g-edge), inset 0 -1px 0 rgba(255,255,255,.18), inset 1px 0 0 rgba(255,255,255,.3), 0 10px 30px -8px rgba(20,40,60,.28), 0 1px 2px rgba(0,0,0,.08); }
+.lg .bar { position: absolute; top: 54px; left: 12px; right: 12px; z-index: 10; display: flex; align-items: center; gap: 8px; }
+.lg .brand { padding: 9px 18px; border-radius: 26px; flex: 1; min-width: 0; }
+.lg .brand h2 { margin: 0; font-size: 17px; font-weight: 700; letter-spacing: -.4px; line-height: 1.15; }
+.lg .brand p { margin: 0; font-size: 12px; color: var(--g-sub); font-weight: 500; }
+.lg .seg { display: flex; padding: 3px; border-radius: 26px; gap: 0; }
+.lg .seg button { width: 44px; height: 44px; border: 0; border-radius: 22px; background: none; display: grid; place-items: center; color: var(--g-sub); }
+.lg .seg button[data-on] { background: rgba(255,255,255,.85); color: var(--g-ink); box-shadow: 0 2px 8px rgba(0,0,0,.12); }
+.lg .strip { position: absolute; top: 112px; left: 12px; right: 12px; z-index: 10; border-radius: 22px; padding: 8px 14px; display: flex; justify-content: space-between; font-variant-numeric: tabular-nums; }
+.lg .slot { display: flex; flex-direction: column; align-items: center; gap: 1px; }
+.lg .slot small { font-size: 11px; color: var(--g-sub); font-weight: 600; }
+.lg .slot b { font-size: 15px; display: flex; align-items: center; gap: 3px; }
+.lg .slot svg.ic { width: 15px; height: 15px; }
+.lg .slot[data-now] { align-items: flex-start; padding-right: 12px; border-right: 1px solid rgba(0,0,0,.08); }
+.lg .slot[data-now] b { font-size: 17px; }
+.lg .slot em { font-style: normal; font-size: 11px; color: var(--g-sub); font-weight: 500; }
+.lg .mapctl { position: absolute; right: 12px; top: 176px; z-index: 10; display: flex; flex-direction: column; border-radius: 24px; padding: 2px; }
+.lg .mapctl button { width: 44px; height: 44px; border: 0; background: none; display: grid; place-items: center; color: var(--g-ink); }
+.lg .sheet { position: absolute; left: 8px; right: 8px; bottom: 8px; top: 384px; z-index: 20; border-radius: 34px; padding: 8px 20px 20px; overflow: hidden;
+  background: rgba(250,252,255,.62); }
+.lg .grab { width: 38px; height: 5px; border-radius: 3px; background: rgba(0,0,0,.18); margin: 0 auto 12px; }
+.lg .head { display: flex; justify-content: space-between; align-items: start; }
+.lg .head h3 { margin: 0; font-size: 26px; font-weight: 700; letter-spacing: -.6px; line-height: 1.1; }
+.lg .meta { display: flex; gap: 12px; font-size: 13px; color: var(--g-sub); margin-top: 4px; }
+.lg .meta span { display: inline-flex; align-items: center; gap: 4px; }
+.lg .meta svg.ic { width: 14px; height: 14px; }
+.lg .close { width: 36px; height: 36px; border-radius: 18px; display: grid; place-items: center; border: 0; color: var(--g-sub); }
+.lg .row { display: flex; gap: 10px; margin-top: 12px; }
+.lg .tile { flex: 1; border-radius: 22px; padding: 12px 14px; background: rgba(255,255,255,.55); box-shadow: inset 0 1px 0 rgba(255,255,255,.9); min-width: 0; }
+.lg .tile small { font-size: 12px; color: var(--g-sub); font-weight: 600; display: flex; justify-content: space-between; }
+.lg .big { font-size: 46px; font-weight: 700; letter-spacing: -1.6px; line-height: 1; font-variant-numeric: tabular-nums; margin-top: 4px; }
+.lg .big sup { font-size: 16px; letter-spacing: 0; font-weight: 600; color: var(--g-sub); vertical-align: 22px; margin-left: 3px; }
+.lg .band { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; color: var(--wind); margin-top: 6px; }
+.lg .band::before { content: ""; width: 8px; height: 8px; border-radius: 4px; background: var(--wind); }
+.lg .wx { font-size: 13px; color: var(--g-sub); margin-top: 6px; line-height: 1.3; }
+.lg .sky { font-size: 15px; font-weight: 650; display: flex; align-items: center; gap: 6px; margin-top: 2px; }
+.lg .sec { font-size: 12px; font-weight: 600; color: var(--g-sub); margin: 12px 0 6px; display: flex; justify-content: space-between; }
+.lg .hours { background: rgba(255,255,255,.45); border-radius: 20px; padding: 10px 4px; }
+.lg .hour small { font-size: 11px; color: var(--g-sub); font-weight: 600; }
+.lg .hour b { font-size: 19px; color: var(--wind); font-weight: 700; }
+.lg .hour span { font-size: 12px; color: var(--g-sub); display: flex; align-items: center; gap: 2px; }
+
+/* =====================================================================
+   2. MATERIAL 3 EXPRESSIVE — tonal surfaces from a glacier-blue seed,
+   a top app bar, a docked bottom sheet, chips and an extended FAB.
+   ===================================================================== */
+.md { --primary: #2d6194; --on-primary: #fff; --p-container: #d2e4ff; --on-p-container: #001c37;
+  --surface: #f8f9ff; --s-low: #f2f3fa; --s-cont: #eceef4; --s-high: #e6e8ee; --on-surface: #191c20; --on-sv: #43474e; --outline: #73777f; --outline-v: #c3c6cf;
+  --tertiary-c: #f1dbff;
+  font-family: "Roboto Flex", Roboto, system-ui, sans-serif; color: var(--on-surface); background: var(--surface); }
+.md .statusbar { color: var(--on-surface); font-family: "Roboto Flex", system-ui, sans-serif; }
+.md .appbar { position: absolute; top: 46px; inset-inline: 0; height: 64px; display: flex; align-items: center; gap: 4px; padding: 0 8px 0 16px; z-index: 10; background: var(--surface); }
+.md .appbar .t { flex: 1; min-width: 0; }
+.md .appbar h2 { margin: 0; font-size: 22px; font-weight: 500; line-height: 28px; }
+.md .appbar p { margin: 0; font-size: 12px; color: var(--on-sv); letter-spacing: .3px; }
+.md .ib { width: 48px; height: 48px; border-radius: 24px; display: grid; place-items: center; border: 0; background: none; color: var(--on-sv); }
+.md .segbtn { display: flex; border: 1px solid var(--outline); border-radius: 20px; height: 40px; overflow: hidden; }
+.md .segbtn button { border: 0; background: none; padding: 0 12px; display: flex; align-items: center; gap: 4px; color: var(--on-surface); min-width: 48px; justify-content: center; }
+.md .segbtn button + button { border-left: 1px solid var(--outline); }
+.md .segbtn button[data-on] { background: var(--p-container); color: var(--on-p-container); }
+.md .segbtn svg.ic { width: 18px; height: 18px; }
+.md .chips { position: absolute; top: 112px; inset-inline: 0; z-index: 10; display: flex; gap: 8px; padding: 4px 16px 10px; overflow: hidden; background: var(--surface); }
+.md .chip { flex: none; display: flex; align-items: center; gap: 6px; height: 40px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--outline-v); font-size: 14px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.md .chip small { color: var(--on-sv); font-weight: 400; font-size: 12px; }
+.md .chip[data-now] { background: var(--p-container); color: var(--on-p-container); border-color: transparent; }
+.md .chip svg.ic { width: 18px; height: 18px; }
+.md .mapwrap { position: absolute; top: 166px; left: 12px; right: 12px; height: 232px; border-radius: 28px; overflow: hidden; z-index: 1; background: #e3ebf1; }
+.md .mapfab { position: absolute; right: 12px; top: 12px; display: flex; flex-direction: column; gap: 8px; z-index: 5; }
+.md .mapfab button { width: 48px; height: 48px; border-radius: 16px; border: 0; background: var(--s-high); color: var(--on-surface); display: grid; place-items: center; box-shadow: 0 1px 3px #0003; }
+.md .sheet { position: absolute; left: 0; right: 0; bottom: 0; top: 408px; z-index: 20; background: var(--s-low); border-radius: 28px 28px 0 0; padding: 0 16px 16px; box-shadow: 0 -1px 4px #0001; }
+.md .grab { width: 32px; height: 4px; border-radius: 2px; background: var(--outline); margin: 12px auto 10px; opacity: .6; }
+.md .head { display: flex; align-items: center; gap: 12px; }
+.md .avatar { width: 48px; height: 48px; border-radius: 16px; background: var(--p-container); color: var(--on-p-container); display: grid; place-items: center; flex: none; }
+.md .head h3 { margin: 0; font-size: 22px; font-weight: 500; line-height: 28px; }
+.md .head p { margin: 0; font-size: 14px; color: var(--on-sv); }
+.md .cards { display: grid; grid-template-columns: 1.15fr 1fr; gap: 8px; margin-top: 14px; }
+.md .card { background: var(--surface); border-radius: 20px; padding: 12px 14px; min-width: 0; }
+.md .card small { font-size: 12px; color: var(--on-sv); font-weight: 500; letter-spacing: .4px; }
+.md .big { font-size: 44px; font-weight: 400; line-height: 1; letter-spacing: -.5px; font-variant-numeric: tabular-nums; margin-top: 6px; font-variation-settings: "opsz" 144; }
+.md .big sup { font-size: 14px; vertical-align: 22px; color: var(--on-sv); margin-left: 2px; letter-spacing: 0; }
+.md .bandchip { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border-radius: 8px; font-size: 13px; font-weight: 600; margin-top: 8px;
+  color: var(--wind); background: color-mix(in srgb, var(--wind) 14%, transparent); }
+.md .wx { font-size: 13px; color: var(--on-sv); margin-top: 4px; line-height: 1.3; }
+.md .sec { font-size: 14px; font-weight: 500; margin: 14px 0 8px; display: flex; justify-content: space-between; }
+.md .sec span { color: var(--on-sv); font-weight: 400; font-size: 12px; }
+.md .hours { gap: 4px; }
+.md .hour { background: color-mix(in srgb, var(--wind) 10%, var(--surface)); border-radius: 14px; padding: 8px 0; }
+.md .hour small { font-size: 11px; color: var(--on-sv); }
+.md .hour b { font-size: 18px; font-weight: 600; color: var(--wind); }
+.md .hour span { font-size: 12px; color: var(--on-sv); display: flex; align-items: center; gap: 2px; }
+.md .fab { position: absolute; right: 24px; top: 330px; z-index: 30; height: 56px; padding: 0 20px 0 16px; border-radius: 16px; border: 0; display: flex; align-items: center; gap: 10px;
+  background: var(--primary); color: var(--on-primary); font: 500 15px "Roboto Flex", sans-serif; box-shadow: 0 4px 10px #0003; }
+.md .navbar { display: none; }
+
+/* =====================================================================
+   3. LAUNCHER — a dark game-launcher shell: deep navy, a rail of station
+   tiles, the selected station as a hero banner, one glowing call to action.
+   (Inspired by desktop game launchers; no third-party marks.)
+   ===================================================================== */
+.bn { --bg0: #090c12; --bg1: #10151f; --panel: #151b27; --panel2: #1b2232; --line: #263046; --text: #e8edf6; --sub: #8a95ab; --blue: #148eff; --blue-hi: #3fb0ff;
+  font-family: "Barlow", system-ui, sans-serif; color: var(--text); background: radial-gradient(120% 60% at 50% 0%, #17223a 0%, var(--bg0) 60%); }
+.bn .statusbar { color: #dfe6f3; }
+.bn .top { position: absolute; top: 46px; inset-inline: 0; height: 52px; display: flex; align-items: center; gap: 10px; padding: 0 12px 0 16px; z-index: 10; border-bottom: 1px solid var(--line); background: rgba(9,12,18,.85); }
+.bn .logo { width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center; background: linear-gradient(160deg, #1f6fd1, #0a2f66); box-shadow: 0 0 14px #148eff55; }
+.bn .logo svg.ic { width: 18px; height: 18px; color: #fff; }
+.bn .top h2 { margin: 0; font: 700 18px/1 "Barlow Condensed", sans-serif; letter-spacing: 1.6px; text-transform: uppercase; flex: 1; }
+.bn .tabs { display: flex; gap: 2px; }
+.bn .tabs button { width: 44px; height: 44px; border: 0; background: none; color: var(--sub); display: grid; place-items: center; position: relative; }
+.bn .tabs button[data-on] { color: var(--text); }
+.bn .tabs button[data-on]::after { content: ""; position: absolute; left: 10px; right: 10px; bottom: 0; height: 2px; background: var(--blue); box-shadow: 0 0 8px var(--blue); }
+.bn .rail { position: absolute; top: 98px; inset-inline: 0; z-index: 10; display: flex; gap: 8px; padding: 10px 12px; overflow: hidden; background: rgba(9,12,18,.85); border-bottom: 1px solid var(--line); }
+.bn .stn { flex: none; width: 58px; height: 58px; border-radius: 6px; background: var(--panel); border: 1px solid var(--line); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; position: relative; }
+.bn .stn b { font: 700 19px/1 "Barlow Condensed", sans-serif; color: var(--wind); font-variant-numeric: tabular-nums; }
+.bn .stn small { font-size: 9.5px; color: var(--sub); text-transform: uppercase; letter-spacing: .6px; white-space: nowrap; max-width: 54px; overflow: hidden; text-overflow: ellipsis; }
+.bn .stn[data-on] { border-color: var(--blue); background: linear-gradient(180deg, #13305a, #0f1c33); box-shadow: 0 0 0 1px var(--blue), 0 0 16px #148eff66; }
+.bn .stn[data-on] small { color: #cfe4ff; }
+.bn .hero { position: absolute; top: 178px; inset-inline: 0; height: 250px; overflow: hidden; z-index: 1; }
+.bn .hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 35%, rgba(9,12,18,.55) 70%, var(--bg0) 100%), radial-gradient(90% 70% at 70% 30%, transparent, rgba(9,12,18,.5)); pointer-events: none; }
+.bn .herotxt { position: absolute; left: 16px; right: 16px; bottom: 10px; z-index: 3; display: flex; justify-content: space-between; align-items: end; }
+.bn .herotxt h3 { margin: 0; font: 700 38px/0.95 "Barlow Condensed", sans-serif; letter-spacing: 1px; text-transform: uppercase; text-shadow: 0 2px 12px #000; }
+.bn .herotxt p { margin: 4px 0 0; font-size: 12px; color: #b8c3d8; letter-spacing: .4px; text-transform: uppercase; }
+.bn .live { display: inline-flex; align-items: center; gap: 6px; font: 600 11px "Barlow", sans-serif; letter-spacing: 1px; text-transform: uppercase; color: var(--blue-hi); }
+.bn .live::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--blue-hi); box-shadow: 0 0 8px var(--blue-hi); }
+.bn .body { position: absolute; top: 428px; inset-inline: 0; bottom: 0; z-index: 5; padding: 6px 12px 12px; display: flex; flex-direction: column; gap: 8px; }
+.bn .panels { display: grid; grid-template-columns: 1.1fr 1fr; gap: 8px; }
+.bn .panel { background: linear-gradient(180deg, var(--panel2), var(--panel)); border: 1px solid var(--line); border-radius: 4px; padding: 10px 12px; min-width: 0; }
+.bn .lbl { font: 600 11px/1 "Barlow", sans-serif; letter-spacing: 1.4px; text-transform: uppercase; color: var(--sub); display: flex; justify-content: space-between; }
+.bn .big { font: 700 52px/0.95 "Barlow Condensed", sans-serif; color: var(--wind); margin-top: 6px; font-variant-numeric: tabular-nums; text-shadow: 0 0 18px color-mix(in srgb, var(--wind) 45%, transparent); }
+.bn .big sup { font: 600 15px "Barlow", sans-serif; color: var(--sub); vertical-align: 26px; margin-left: 3px; text-shadow: none; }
+.bn .bandtag { display: inline-block; font: 700 11px/1 "Barlow", sans-serif; letter-spacing: 1.4px; text-transform: uppercase; color: var(--wind); padding: 4px 6px; border: 1px solid var(--wind); border-radius: 2px; margin-top: 6px; }
+.bn .temp { font: 700 34px/1 "Barlow Condensed", sans-serif; margin-top: 6px; }
+.bn .wx { font-size: 12.5px; color: var(--sub); margin-top: 4px; line-height: 1.3; }
+.bn .wx strong { color: var(--text); font-weight: 600; display: block; font-size: 13.5px; }
+.bn .hours { background: var(--panel); border: 1px solid var(--line); border-radius: 4px; padding: 8px 2px; }
+.bn .hour + .hour { border-left: 1px solid var(--line); }
+.bn .hour small { font-size: 10.5px; color: var(--sub); letter-spacing: .6px; }
+.bn .hour b { font: 700 21px/1 "Barlow Condensed", sans-serif; color: var(--wind); }
+.bn .hour span { font-size: 11.5px; color: var(--sub); display: flex; align-items: center; gap: 2px; }
+.bn .cta { display: flex; gap: 6px; margin-top: auto; }
+.bn .play { flex: 1; height: 54px; border: 0; border-radius: 4px; font: 700 20px "Barlow Condensed", sans-serif; letter-spacing: 2px; text-transform: uppercase; color: #fff;
+  background: linear-gradient(180deg, #2a9bff 0%, #0f74e0 55%, #0a5fc2 100%); box-shadow: inset 0 1px 0 #8fd0ff, 0 0 22px #148eff66; display: flex; align-items: center; justify-content: center; gap: 10px; }
+.bn .play svg.ic { width: 20px; height: 20px; }
+.bn .more { width: 54px; height: 54px; border-radius: 4px; border: 1px solid var(--line); background: var(--panel2); color: var(--sub); display: grid; place-items: center; }
+
+@media (prefers-reduced-transparency: reduce) { .lg .glass, .lg .sheet { backdrop-filter: none; -webkit-backdrop-filter: none; background: rgba(250,252,255,.96); } }
+button:focus-visible { outline: 3px solid #2f7cf6; outline-offset: 2px; }
+</style>
+
+<header class="intro">
+  <div>
+    <h1>Skicast in three styles</h1>
+    <p>The same screen and the same moment on Mammoth: Summit selected, gusting 34 mph. Wind bands keep green, amber and red in every style. Tap a station on any map or rail to switch.</p>
+  </div>
+  <div class="picker" role="group" aria-label="Choose a style">
+    <button data-pick="0" aria-pressed="true">Liquid Glass</button>
+    <button data-pick="1" aria-pressed="false">Material</button>
+    <button data-pick="2" aria-pressed="false">Launcher</button>
+  </div>
+</header>
+
+<main class="wall">
+  <figure data-on><div class="phone"><div class="screen lg" id="lg"></div></div>
+    <figcaption><strong>Liquid Glass</strong><span>Full-bleed map, floating capsules and a lensing sheet that lets the terrain show through.</span></figcaption></figure>
+  <figure><div class="phone"><div class="screen md" id="md"></div></div>
+    <figcaption><strong>Material 3</strong><span>Tonal surfaces from a glacier-blue seed, chips for the hourly strip, an extended FAB for refresh.</span></figcaption></figure>
+  <figure><div class="phone"><div class="screen bn" id="bn"></div></div>
+    <figcaption><strong>Game launcher</strong><span>Dark navy shell, stations as a tile rail, the selected one as a hero banner, one glowing action.</span></figcaption></figure>
+</main>
+
+<script>
+const I = {
+  wind: '<path d="M3 8h10a3 3 0 1 0-3-3M3 12h15a3 3 0 1 1-3 3M3 16h7"/>',
+  temp: '<path d="M10 4a2 2 0 0 1 4 0v10a4 4 0 1 1-4 0z"/><path d="M12 10v7"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  snow: '<path d="M7 15a4 4 0 1 1 1-7.9A5 5 0 0 1 17.6 9 3.5 3.5 0 0 1 17 16H7"/><path d="M9 19v.01M12 20v.01M15 19v.01"/>',
+  fog: '<path d="M4 9h16M3 13h18M5 17h14"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>', minus: '<path d="M5 12h14"/>',
+  expand: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
+  refresh: '<path d="M20 11a8 8 0 0 0-14.3-4.9L4 8M4 4v4h4M4 13a8 8 0 0 0 14.3 4.9L20 16M20 20v-4h-4"/>',
+  mtn: '<path d="M3 19l6-10 4 6 3-4 5 8z"/>', ant: '<path d="M12 12v9M8.5 8.5a5 5 0 0 0 0 7M15.5 8.5a5 5 0 0 1 0 7M5.6 5.6a9 9 0 0 0 0 12.8M18.4 5.6a9 9 0 0 1 0 12.8"/><circle cx="12" cy="12" r="1"/>',
+  x: '<path d="M6 6l12 12M18 6L6 18"/>', check: '<path d="M5 12l5 5 9-10"/>', info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/>',
+  dots: '<path d="M6 12h.01M12 12h.01M18 12h.01"/>', play: '<path d="M7 5l12 7-12 7z"/>', arrow: '<path d="M12 4v16M6 14l6 6 6-6"/>',
+};
+const ic = (n, s) => `<svg class="ic" viewBox="0 0 24 24"${s ? ` style="width:${s}px;height:${s}px"` : ''} aria-hidden="true">${I[n]}</svg>`;
+const band = g => g >= 40 ? 'strong' : g >= 20 ? 'windy' : 'calm';
+const bandWord = { calm: 'Calm', windy: 'Windy', strong: 'Strong' };
+
+/* A snapshot of the real app on 19 Nov at 7:40 PM. */
+const STATIONS = [
+  { id: 'summit', name: 'Summit', gust: 34, sus: 26, from: 'SW', dir: 225, x: 228, y: 120, ft: '11,053', st: 'Panorama Gondola top', temp: 12, feels: -9 },
+  { id: 'cloud9', name: 'Cloud Nine', gust: 31, sus: 22, from: 'SW', dir: 230, x: 92, y: 150, ft: '10,200', st: 'Chair 9 top', temp: 15, feels: -4 },
+  { id: 'gold', name: 'Gold Rush', gust: 18, sus: 11, from: 'W', dir: 260, x: 96, y: 222, ft: '9,640', st: 'Gold Rush Express top', temp: 17, feels: 3 },
+  { id: 'mccoy', name: 'McCoy', gust: 18, sus: 12, from: 'WSW', dir: 245, x: 168, y: 214, ft: '9,320', st: 'McCoy Station', temp: 18, feels: 5 },
+  { id: 'broadway', name: 'Broadway', gust: 43, sus: 30, from: 'WSW', dir: 250, x: 262, y: 220, ft: '9,980', st: 'Chair 1 top', temp: 14, feels: -8 },
+  { id: 'sesame', name: 'Sesame', gust: 22, sus: 14, from: 'SW', dir: 225, x: 310, y: 282, ft: '8,950', st: 'Chair 11 base', temp: 20, feels: 8 },
+  { id: 'eagle', name: 'Top of Eagle', gust: 13, sus: 8, from: 'W', dir: 265, x: 70, y: 274, ft: '9,010', st: 'Eagle Express top', temp: 19, feels: 9 },
+  { id: 'canyon', name: 'Canyon', gust: 14, sus: 9, from: 'WSW', dir: 248, x: 44, y: 330, ft: '8,500', st: 'Canyon Lodge', temp: 22, feels: 12 },
+];
+const STRIP = [{ t: 'Now', v: 26, i: 'snow' }, { t: '8 PM', v: 32, i: 'snow' }, { t: '9 PM', v: 32, i: 'snow' }, { t: '10 PM', v: 32, i: 'fog' }, { t: '11 PM', v: 32, i: 'fog' }];
+const HOURS = [['8 PM', 60, 32], ['9 PM', 60, 32], ['10 PM', 60, 32], ['11 PM', 60, 32], ['12 AM', 60, 32], ['1 AM', 52, 28]];
+const LIFTS = [[[228,120],[180,250]], [[92,150],[150,95]], [[96,222],[150,300]], [[262,220],[240,330]], [[168,214],[120,320]], [[70,274],[0,330]], [[310,282],[262,330]], [[228,120],[262,220]]];
+
+/* Topography: rings around three peaks, perturbed so they read as contours. */
+function contours(seed) {
+  const peaks = [[230, 115, 1], [110, 150, .8], [300, 60, .55]];
+  let out = '';
+  peaks.forEach(([cx, cy, h], pi) => {
+    const rings = Math.round(13 * h);
+    for (let k = rings; k >= 1; k--) {
+      const r = k * 17, pts = [];
+      for (let a = 0; a <= 64; a++) {
+        const t = a / 64 * Math.PI * 2;
+        const rr = r * (1 + .16 * Math.sin(3 * t + pi * 1.7 + k * .13) + .07 * Math.sin(5 * t + k * .4 + seed) + .04 * Math.sin(9 * t + pi));
+        pts.push(`${(cx + rr * Math.cos(t) * 1.15).toFixed(1)},${(cy + rr * Math.sin(t) * .85).toFixed(1)}`);
+      }
+      const lvl = 1 - k / rings;
+      out += `<path d="M${pts.join('L')}Z" fill="var(--topo-fill)" fill-opacity="${(.05 + lvl * .07).toFixed(3)}" stroke="var(--topo-line)" stroke-width="${k % 4 === 0 ? 1.1 : .55}"/>`;
+    }
+  });
+  return out;
+}
+function arrow(dir, size, color) {
+  // Points where the wind is going, the way the app draws it.
+  return `<g transform="rotate(${dir + 180})"><path d="M0 ${-size * .55}V${size * .55}M${-size * .35} ${size * .2}L0 ${size * .55}L${size * .35} ${size * .2}" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+}
+function mapSVG(opts, sel, dy = 0) {
+  const lifts = LIFTS.map(([[a, b], [c, d]]) => `<path d="M${a} ${b + dy}L${c} ${d + dy}" stroke="var(--lift)" stroke-width="1.6"/><circle cx="${c}" cy="${d + dy}" r="2.6" fill="var(--map-bg)" stroke="var(--lift)" stroke-width="1.2"/>`).join('');
+  const beacons = STATIONS.map(s => {
+    const b = band(s.gust), on = s.id === sel;
+    return `<g class="beacon" data-id="${s.id}" transform="translate(${s.x} ${s.y + dy})" role="button" aria-label="${s.name}, gusts ${s.gust} mph">
+      ${on ? `<circle r="19" fill="none" stroke="var(--sel)" stroke-width="2.5"/>` : ''}
+      ${opts.beacon(b, s, on)}
+      <text x="16" y="-2" font-size="${on ? 15 : 14}" font-weight="700" fill="var(--map-ink)" style="paint-order:stroke" stroke="var(--map-halo)" stroke-width="3">${s.gust}<tspan font-size="10" font-weight="500" fill="var(--map-sub)"> mph</tspan></text>
+      <text x="16" y="12" font-size="11" font-weight="${on ? 700 : 500}" fill="var(--map-sub)" style="paint-order:stroke" stroke="var(--map-halo)" stroke-width="3">${s.name}</text></g>`;
+  }).join('');
+  return `<svg class="map-svg" viewBox="0 ${opts.vy || 0} 355 ${opts.vh || 420}" preserveAspectRatio="xMidYMid slice" style="--map-bg:${opts.bg};--topo-line:${opts.line};--topo-fill:${opts.fill};--lift:${opts.lift};--map-ink:${opts.ink};--map-sub:${opts.sub};--map-halo:${opts.halo};--sel:${opts.sel};font-family:inherit">
+    <rect x="-50" y="-200" width="460" height="900" fill="${opts.bg}"/>${opts.defs || ''}<g transform="translate(0 ${dy})">${contours(opts.seed || 0)}</g>${lifts}${beacons}</svg>`;
+}
+const status = () => `<div class="island"></div><div class="statusbar"><span>7:41</span><i>${ic('ant', 15)}<b></b></i></div>`;
+const hoursHTML = cls => `<ol class="hours">${HOURS.map(([t, g, s]) => `<li class="hour band-${band(g)}"><small>${t}</small><b>${g}</b><span><svg viewBox="-8 -8 16 16" width="12" height="12">${arrow(248, 12, 'currentColor')}</svg>${s}</span></li>`).join('')}</ol>`;
+const dirSVG = (s, color, ring) => `<svg viewBox="-34 -34 68 68" width="64" height="64"><circle r="30" fill="none" stroke="${ring}" stroke-width="1.2" stroke-dasharray="2 4"/>${arrow(s.dir, 26, color)}</svg>`;
+
+/* ---------- 1. Liquid Glass ---------- */
+function renderLG(el, sel) {
+  const s = STATIONS.find(x => x.id === sel), b = band(s.gust);
+  el.innerHTML = status() + mapSVG({ bg: '#dce6ee', line: '#7b93a8', fill: '#ffffff', lift: '#56606b', ink: '#111316', sub: '#3c434c', halo: '#eef3f7', sel: '#0a84ff', vy: -84, vh: 760,
+    beacon: (bd, st, on) => `<circle r="12" fill="var(--${bd})" stroke="#fff" stroke-width="2"/>${arrow(st.dir, 13, '#fff')}` }, sel) + `
+  <div class="bar"><div class="brand glass"><h2>Skicast</h2><p>Mammoth Mountain · just now</p></div>
+    <div class="seg glass" role="group" aria-label="Measure"><button data-on aria-pressed="true" aria-label="Wind">${ic('wind')}</button><button aria-pressed="false" aria-label="Temperature">${ic('temp')}</button></div></div>
+  <div class="strip glass">${STRIP.map((x, i) => `<div class="slot"${i ? '' : ' data-now'}><small>${x.t}</small><b>${ic(x.i)}${x.v}${i ? '' : '<em>mph</em>'}</b></div>`).join('')}</div>
+  <div class="mapctl glass"><button aria-label="Zoom in">${ic('plus')}</button><button aria-label="Zoom out">${ic('minus')}</button><button aria-label="Fit">${ic('expand', 20)}</button></div>
+  <section class="sheet glass band-${b}"><div class="grab"></div>
+    <div class="head"><div><h3>${s.name}</h3><div class="meta"><span>${ic('mtn')}${s.ft} ft</span><span>${ic('ant')}${s.st}</span></div></div>
+      <button class="close glass" aria-label="Close">${ic('x', 18)}</button></div>
+    <div class="row">
+      <div class="tile"><small>Gusts</small><div class="big">${s.gust}<sup>mph</sup></div><div class="band">${bandWord[b]}</div><div class="wx">${s.sus} mph from ${s.from}</div></div>
+      <div class="tile" style="flex:.8"><small>Now</small><div class="big" style="font-size:36px">${s.temp}°</div><div class="sky">${ic('snow', 18)}Light snow</div><div class="wx">Feels like ${s.feels}°</div></div>
+    </div>
+    <div class="sec"><span>Next 6 hours</span><span>NWS forecast</span></div>
+    ${hoursHTML()}
+  </section>`;
+}
+
+/* ---------- 2. Material 3 ---------- */
+function renderMD(el, sel) {
+  const s = STATIONS.find(x => x.id === sel), b = band(s.gust);
+  el.innerHTML = status() + `
+  <header class="appbar"><div class="t"><h2>Skicast</h2><p>Mammoth Mountain · Updated just now</p></div>
+    <button class="ib" aria-label="Theme">${ic('sun')}</button>
+    <div class="segbtn" role="group" aria-label="Measure"><button data-on aria-pressed="true" aria-label="Wind">${ic('check')}${ic('wind')}</button><button aria-pressed="false" aria-label="Temperature">${ic('temp')}</button></div></header>
+  <div class="chips">${STRIP.map((x, i) => `<div class="chip"${i ? '' : ' data-now'}>${ic(x.i)}${i ? `<small>${x.t}</small> ${x.v}` : `Now ${x.v} <small>mph</small>`}</div>`).join('')}</div>
+  <div class="mapwrap">${mapSVG({ bg: '#e3ebf1', line: '#9db3c6', fill: '#2d6194', lift: '#5b6470', ink: '#191c20', sub: '#43474e', halo: '#eef2f6', sel: '#2d6194', vy: 70, vh: 260,
+    beacon: (bd, st, on) => `<rect x="-12" y="-12" width="24" height="24" rx="8" fill="var(--${bd})"/>${arrow(st.dir, 13, '#fff')}` }, sel)}
+    <div class="mapfab"><button aria-label="Zoom in">${ic('plus')}</button><button aria-label="Zoom out">${ic('minus')}</button></div></div>
+  <section class="sheet band-${b}"><div class="grab"></div>
+    <div class="head"><div class="avatar">${ic('mtn')}</div><div><h3>${s.name}</h3><p>${s.ft} ft · ${s.st}</p></div></div>
+    <div class="cards">
+      <div class="card"><small>GUSTS</small><div class="big">${s.gust}<sup>mph</sup></div><span class="bandchip">${bandWord[b]} · ${s.sus} from ${s.from}</span></div>
+      <div class="card"><small>WEATHER NOW</small><div class="big" style="font-size:36px">${s.temp}°F</div><div class="wx">Light snow<br>Feels like ${s.feels}°</div></div>
+    </div>
+    <div class="sec">Next 6 hours <span>NWS forecast</span></div>
+    ${hoursHTML()}
+  </section>
+  <button class="fab">${ic('refresh')}Refresh</button>`;
+}
+
+/* ---------- 3. Launcher ---------- */
+function renderBN(el, sel) {
+  const s = STATIONS.find(x => x.id === sel), b = band(s.gust);
+  const order = [sel, ...STATIONS.map(x => x.id).filter(i => i !== sel)];
+  el.innerHTML = status() + `
+  <header class="top"><div class="logo">${ic('mtn')}</div><h2>Skicast</h2>
+    <div class="tabs"><button data-on aria-label="Wind">${ic('wind')}</button><button aria-label="Temperature">${ic('temp')}</button><button aria-label="About">${ic('info')}</button></div></header>
+  <nav class="rail">${order.map(id => { const x = STATIONS.find(t => t.id === id); return `<button class="stn band-${band(x.gust)}" data-id="${x.id}"${x.id === sel ? ' data-on' : ''} aria-label="${x.name}"><b>${x.gust}</b><small>${x.name}</small></button>`; }).join('')}</nav>
+  <div class="hero">${mapSVG({ bg: '#0c1422', line: '#2e4c78', fill: '#3fb0ff', lift: '#6a7f9e', ink: '#e8edf6', sub: '#9fb0cc', halo: '#0b1220', sel: '#3fb0ff', vy: 20, vh: 300, seed: 1,
+    beacon: (bd, st, on) => `<circle r="${on ? 11 : 9}" fill="#0b1220" stroke="var(--${bd})" stroke-width="2.4"/>${arrow(st.dir, 10, `var(--${bd})`)}` }, sel)}
+    <div class="herotxt"><div><h3>${s.name}</h3><p>${s.ft} ft · ${s.st}</p></div><span class="live">Live</span></div></div>
+  <div class="body band-${b}">
+    <div class="panels">
+      <div class="panel"><div class="lbl">Gusts <span>${s.from}</span></div><div class="big">${s.gust}<sup>MPH</sup></div><span class="bandtag">${bandWord[b]}</span><div class="wx">${s.sus} mph sustained</div></div>
+      <div class="panel"><div class="lbl">Weather</div><div class="temp">${s.temp}°F</div><div class="wx"><strong>Light snow</strong>Feels like ${s.feels}°</div></div>
+    </div>
+    <div class="lbl" style="padding:2px 2px 0">Next 6 hours <span>NWS</span></div>
+    ${hoursHTML()}
+    <div class="cta"><button class="play">${ic('refresh')}Refresh</button><button class="more" aria-label="More">${ic('dots')}</button></div>
+  </div>`;
+}
+
+const views = [['lg', renderLG], ['md', renderMD], ['bn', renderBN]];
+const state = { lg: 'summit', md: 'summit', bn: 'summit' };
+function draw(id) { const [, fn] = views.find(v => v[0] === id); fn(document.getElementById(id), state[id]); }
+views.forEach(([id]) => {
+  draw(id);
+  document.getElementById(id).addEventListener('click', e => {
+    const t = e.target.closest('[data-id]');
+    if (t) { state[id] = t.dataset.id; draw(id); }
+  });
+});
+document.querySelectorAll('[data-pick]').forEach(btn => btn.addEventListener('click', () => {
+  const n = +btn.dataset.pick;
+  document.querySelectorAll('[data-pick]').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+  document.querySelectorAll('.wall figure').forEach((f, i) => f.toggleAttribute('data-on', i === n));
+}));
+</script>
